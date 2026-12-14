@@ -57,10 +57,10 @@ cp .env.example .env
 
 必要な環境変数:
 ```env
-AWS_REGION=us-west-2
-AWS_ACCESS_KEY_ID=your_access_key
-AWS_SECRET_ACCESS_KEY=your_secret_key
+AWS_ROLE_ARN=arn:aws:iam::123456789012:role/your-vercel-bedrock-role
 ```
+
+AIの呼び出しは `api/analyze.js`（Vercel Functions）から Amazon Bedrock に送ります。AWSの認証にはアクセスキーを使わず、VercelのOIDCトークンを `AWS_ROLE_ARN` のロールの短期認証に交換します。このロールの信頼ポリシーには、このプロジェクトの production を許可する設定が必要です。
 
 4. 開発サーバーの起動
 ```bash

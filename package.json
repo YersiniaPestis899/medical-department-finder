@@ -10,8 +10,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.36.3",
+    "@aws-sdk/client-bedrock-runtime": "^3.1189.0",
     "@react-google-maps/api": "^2.20.3",
+    "@vercel/oidc-aws-credentials-provider": "^4.0.0",
     "framer-motion": "^10.16.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0"
