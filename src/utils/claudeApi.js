@@ -1,8 +1,17 @@
-export async function invokeClaudeModel(prompt) {
+// 症状と年齢を /api/analyze に送る。プロンプトはサーバー側で組み立てる。
+export async function requestDiagnosis(symptoms, ageData) {
   const response = await fetch('/api/analyze', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ prompt }),
+    body: JSON.stringify({
+      symptoms: symptoms.map(({ name, description, severity, duration }) => ({
+        name,
+        description,
+        severity,
+        duration,
+      })),
+      ageData,
+    }),
   });
 
   if (!response.ok) {
