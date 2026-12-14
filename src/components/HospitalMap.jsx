@@ -122,7 +122,7 @@ export function HospitalMap({ department, onError }) {
 
     setIsSearching(false);
     setHospitals([]);
-    onError(`${radius}m圏内に${department}が見つかりませんでした。検索範囲を広げて再試行できます。`);
+    onError(`${radii[radii.length - 1]}m圏内に${department}が見つかりませんでした。検索範囲を広げて再試行できます。`);
   }, [currentPosition, department, searchHospitalsWithKeywords]);
 
   const getLocation = useCallback(async () => {
@@ -206,17 +206,24 @@ export function HospitalMap({ department, onError }) {
     return steps;
   }, [browserName, isChrome]);
 
+  // マップ描画完了時にrefを保存
   const onLoad = useCallback((map) => {
     mapRef.current = map;
-    if (currentPosition) {
+  }, []);
+
+  // mapRefとcurrentPositionが両方揃った時に病院検索を起動
+  useEffect(() => {
+    if (mapRef.current && currentPosition) {
       searchNearbyHospitals();
     }
   }, [currentPosition, searchNearbyHospitals]);
 
   if (loadError) {
     return (
-      <div className="text-red-500 p-4 text-center">
-        地図の読み込みに失敗しました
+      <div className="bg-red-50 border border-red-200 rounded-2xl p-4 text-center">
+        <p className="text-red-600 font-bold mb-1">地図を読み込めませんでした</p>
+        <p className="text-red-400 text-xs">APIキーが無効か、Maps JavaScript APIが有効になっていない可能性があります</p>
+        <p className="text-gray-400 text-xs mt-1">{loadError.message}</p>
       </div>
     );
   }

@@ -1,144 +1,111 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
+
+const SEVERITY = [
+  { emoji: '😊', label: 'すこし', value: '1' },
+  { emoji: '😐', label: 'ちょっと', value: '2' },
+  { emoji: '😟', label: 'つらい', value: '3' },
+  { emoji: '😢', label: 'とても', value: '4' },
+  { emoji: '😣', label: 'すごく', value: '5' },
+];
+
+let _counter = 0;
+function uniqueId() {
+  return 'custom-' + Date.now() + '-' + (++_counter);
+}
 
 export function CustomSymptomInput({ onSymptomAdd }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [customSymptom, setCustomSymptom] = useState({
-    name: '',
-    description: '',
-    duration: '',
-    severity: '1',
-  });
-
-  const severityDescriptions = [
-    'すこしだけつらい',
-    'ちょっとつらい',
-    'つらい',
-    'とてもつらい',
-    'がまんできないくらいつらい'
-  ];
-
-  const severityEmojis = ['😊', '🙂', '😐', '😟', '😣'];
+  const [form, setForm] = useState({ name: '', duration: '', severity: '1' });
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (customSymptom.name.trim()) {
-      const symptomToAdd = {
-        ...customSymptom,
-        id: `custom-${Date.now()}`,
-        key: `custom-${Date.now()}`,
-        icon: '📝',
-        kidsFriendlyName: customSymptom.name,
-        departments: ['内科'], // デフォルト値
-        isCustom: true,
-        category: 'custom'
-      };
-      
-      onSymptomAdd(symptomToAdd);
-      
-      setCustomSymptom({
-        name: '',
-        description: '',
-        duration: '',
-        severity: '1',
-      });
-      setIsOpen(false);
-    }
+    if (!form.name.trim()) return;
+    const id = uniqueId();
+    onSymptomAdd({
+      ...form,
+      id,
+      key: id,
+      icon: '📝',
+      kidsFriendlyName: form.name,
+      departments: ['内科'],
+      isCustom: true,
+      category: 'custom',
+    });
+    setForm({ name: '', duration: '', severity: '1' });
+    setIsOpen(false);
   };
 
   return (
     <div className="mt-6">
-      <motion.button
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
+      <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full px-4 py-2 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition-colors"
+        className="w-full py-3 border-2 border-dashed border-teal-300 text-teal-600 rounded-2xl text-sm font-medium hover:bg-teal-50 transition-colors"
       >
-        {isOpen ? 'とじる ↑' : 'しょうじょうをくわしくかく ✏️'}
-      </motion.button>
+        {isOpen ? '▲ とじる' : '✏️ じぶんでしょうじょうをかく'}
+      </button>
 
-      {isOpen && (
-        <motion.form
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mt-4 space-y-4"
-          onSubmit={handleSubmit}
-        >
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              どんなふうにわるいの？
-            </label>
-            <input
-              type="text"
-              value={customSymptom.name}
-              onChange={(e) => setCustomSymptom({ ...customSymptom, name: e.target.value })}
-              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
-              placeholder="たとえば：あたまがいたい"
-              required
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              もうすこしくわしくおしえてね
-            </label>
-            <textarea
-              value={customSymptom.description}
-              onChange={(e) => setCustomSymptom({ ...customSymptom, description: e.target.value })}
-              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
-              placeholder="たとえば：うごくとあたまがいたくなる"
-              rows="3"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              いつからこうなの？
-            </label>
-            <input
-              type="text"
-              value={customSymptom.duration}
-              onChange={(e) => setCustomSymptom({ ...customSymptom, duration: e.target.value })}
-              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
-              placeholder="たとえば：きのうのよるから"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              どのくらいつらい？
-            </label>
-            <div className="grid grid-cols-5 gap-2">
-              {severityEmojis.map((emoji, index) => (
-                <button
-                  key={index}
-                  type="button"
-                  onClick={() => setCustomSymptom({ ...customSymptom, severity: String(index + 1) })}
-                  className={`p-2 rounded-lg flex flex-col items-center justify-center ${
-                    customSymptom.severity === String(index + 1)
-                      ? 'bg-purple-100 border-2 border-purple-500'
-                      : 'bg-gray-50 hover:bg-gray-100'
-                  } transition-colors`}
-                >
-                  <span className="text-2xl mb-1">{emoji}</span>
-                  <span className="text-xs text-gray-600">
-                    {severityDescriptions[index]}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            type="submit"
-            className="w-full px-4 py-3 bg-purple-500 text-white rounded-lg hover:bg-purple-600 transition-colors font-medium"
+      <AnimatePresence>
+        {isOpen && (
+          <motion.form
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            onSubmit={handleSubmit}
+            className="mt-3 bg-teal-50 border border-teal-100 rounded-2xl p-4 space-y-3"
           >
-            かんせい！
-          </motion.button>
-        </motion.form>
-      )}
+            <div>
+              <label className="text-xs font-bold text-teal-700 block mb-1">どんなふうにわるい？</label>
+              <input
+                type="text"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                placeholder="れい：あたまがいたい"
+                required
+                className="w-full border border-teal-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-teal-400 bg-white"
+              />
+            </div>
+
+            <div>
+              <label className="text-xs font-bold text-teal-700 block mb-1">いつから？</label>
+              <input
+                type="text"
+                value={form.duration}
+                onChange={(e) => setForm({ ...form, duration: e.target.value })}
+                placeholder="れい：きのうのよるから"
+                className="w-full border border-teal-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-teal-400 bg-white"
+              />
+            </div>
+
+            <div>
+              <label className="text-xs font-bold text-teal-700 block mb-2">どのくらいつらい？</label>
+              <div className="flex gap-1.5">
+                {SEVERITY.map((s) => (
+                  <button
+                    key={s.value}
+                    type="button"
+                    onClick={() => setForm({ ...form, severity: s.value })}
+                    className={'flex-1 py-2 rounded-xl flex flex-col items-center transition-colors border ' +
+                      (form.severity === s.value
+                        ? 'bg-teal-500 text-white border-teal-500'
+                        : 'bg-white border-teal-200 text-gray-500 hover:border-teal-300')}
+                  >
+                    <span className="text-lg">{s.emoji}</span>
+                    <span className="text-xs mt-0.5">{s.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full bg-teal-500 text-white py-2.5 rounded-xl font-bold hover:bg-teal-600 transition-colors text-sm"
+            >
+              かんせい！ ✓
+            </button>
+          </motion.form>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

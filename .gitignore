@@ -48,3 +48,5 @@ tsconfig.tsbuildinfo
 
 # Temporary files
 *.local
+.vercel
+.env*.local

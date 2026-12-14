@@ -1,15 +1,16 @@
 {
   "name": "medical-department-finder",
   "private": true,
-  "version": "0.0.1",
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vercel dev",
+    "dev:vite": "vite",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
-    "@aws-sdk/client-bedrock-runtime": "^3.709.0",
+    "@anthropic-ai/sdk": "^0.36.3",
     "@react-google-maps/api": "^2.20.3",
     "framer-motion": "^10.16.0",
     "react": "^18.2.0",
